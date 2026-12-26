@@ -3472,8 +3472,11 @@ int ntfs_attr_inconsistent(const ATTR_RECORD *a, const MFT_REF mref)
 			    || (((u32)le16_to_cpu(a->name_offset)
 				+ a->name_length * sizeof(ntfschar))
 				> le16_to_cpu(a->mapping_pairs_offset))))
-		    || (sle64_to_cpu(a->highest_vcn)
-				< sle64_to_cpu(a->lowest_vcn))) {
+		    /* An empty attribute has lowest_vcn 0 and highest_vcn -1 */
+		    || ((sle64_to_cpu(a->highest_vcn)
+				< sle64_to_cpu(a->lowest_vcn))
+			&& (a->lowest_vcn
+			    || (sle64_to_cpu(a->highest_vcn) != -1)))) {
 			ntfs_log_error("Corrupt non resident attribute"
 				" 0x%x in MFT record %lld\n",
 				(int)le32_to_cpu(a->type),
